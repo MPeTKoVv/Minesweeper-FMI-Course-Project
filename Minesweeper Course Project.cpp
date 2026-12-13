@@ -28,7 +28,7 @@ int main()
     cout << "(Enter the the number in brackets): ";
     cin >> difficultyLevel;
 
-    char matrix[MATRIX_MAX_ROWS][MATRIX_MAX_COLS];
+    int matrix[MATRIX_MAX_ROWS][MATRIX_MAX_COLS];
     int currentRows;
     int currentCols;
     int currentMines;
@@ -36,21 +36,19 @@ int main()
     if (difficultyLevel == 1)
     {
         currentRows = BEGINNER_MATRIX_MAX_ROWS;
-        currentRows = BEGINNER_MATRIX_MAX_COLS;
+        currentCols = BEGINNER_MATRIX_MAX_COLS;
         currentMines = BEGINNER_MINES_COUNT;
     }
     else if (difficultyLevel == 2)
     {
         currentRows = INTERMEDIATE_MATRIX_MAX_ROWS;
-        currentRows = INTERMEDIATE_MATRIX_MAX_COLS;
+        currentCols = INTERMEDIATE_MATRIX_MAX_COLS;
         currentMines = INTERMEDIATE_MINES_COUNT;
     }
     else if (difficultyLevel == 3)
     {
         currentRows = EXPERT_MATRIX_MAX_ROWS;
-        currentRows = EXPERT_MATRIX_MAX_COLS;
+        currentCols = EXPERT_MATRIX_MAX_COLS;
         currentMines = EXPERT_MINES_COUNT;
     }
-
-
 }
