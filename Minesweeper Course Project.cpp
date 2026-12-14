@@ -20,13 +20,20 @@ const int EXPERT_MATRIX_MAX_COLS = 30;
 const int EXPERT_MINES_COUNT = 99;
 
 int matrix[MATRIX_MAX_ROWS][MATRIX_MAX_COLS];
+bool revealed[MATRIX_MAX_ROWS][MATRIX_MAX_COLS];
 int rows, cols, mines;
 
 void clearMatrix()
 {
 	for (int r = 0; r < rows; r++)
+	{
+
 		for (int c = 0; c < cols; c++)
+		{
 			matrix[r][c] = 0;
+			revealed[r][c] = false;
+		}
+	}
 }
 
 void printMatrix()
@@ -67,36 +74,24 @@ void printMatrix()
 
 		for (int c = 0; c < cols; c++)
 		{
-			if (matrix[r][c] == -1)
-				cout << "* ";
+			if (!revealed[r][c])
+			{
+				cout << ". ";                 
+			}
+			else if (matrix[r][c] == -1)
+			{
+				cout << "* ";                 
+			}
+			else if (matrix[r][c] == 0)
+			{
+				cout << "# ";                 
+			}
 			else
-				cout << matrix[r][c] << ' ';
+			{
+				cout << matrix[r][c] << ' ';  
+			}
 		}
 		cout << endl;
-	}
-}
-
-void placeMines()
-{
-	random_device rd;                               // random seed from the system
-	mt19937 gen(rd());                              // random number generator
-	uniform_int_distribution<int> rowDist(0, rows - 1);
-	uniform_int_distribution<int> colDist(0, cols - 1);
-
-	int safeRow, safeCol;
-	cin >> safeRow >> safeCol;
-
-	int placed = 0;
-	while (placed < mines)
-	{
-		int r = rowDist(gen);   // random row 0 .. ROWS-1
-		int c = colDist(gen);   // random column 0 .. COLS-1
-
-		if (matrix[r][c] == 0 && !(r == safeRow && c == safeCol))
-		{
-			matrix[r][c] = -1;
-			placed++;
-		}
 	}
 }
 
@@ -127,6 +122,48 @@ void generateNumbers()
 	}
 }
 
+void reveal(int row, int col)
+{
+	if (row < 0 || row >= rows || col < 0 || col >= cols || revealed[row][col])
+	{
+		return;
+	}
+
+	revealed[row][col] = true;   
+
+	if (matrix[row][col] == 0)
+	{
+		for (int i = row - 1; i <= row + 1; i++)
+		{
+			for (int j = col - 1; j <= col + 1; j++)
+			{
+				reveal(i, j);
+			}
+		}
+	}
+}
+
+void placeMines(int safeRow, int safeCol)
+{
+	random_device rd;                               
+	mt19937 gen(rd());                              
+	uniform_int_distribution<int> rowDist(0, rows - 1);
+	uniform_int_distribution<int> colDist(0, cols - 1);
+
+	int placed = 0;
+	while (placed < mines)
+	{
+		int r = rowDist(gen);   
+		int c = colDist(gen);   
+
+		if (matrix[r][c] == 0 && !(r == safeRow && c == safeCol))
+		{
+			matrix[r][c] = -1;
+			placed++;
+		}
+	}
+}
+
 void setDifficultyLevel(int difficultyLevel)
 {
 	if (difficultyLevel == 1)
@@ -149,6 +186,29 @@ void setDifficultyLevel(int difficultyLevel)
 	}
 }
 
+void play()
+{
+	clearMatrix();
+
+	int row, col;
+	cout << "Enter cell coordinates (row number, col number): ";
+	cin >> row >> col;
+	row--;
+	col--;
+	placeMines(row, col);
+	generateNumbers();
+	reveal(row, col);
+	printMatrix();
+
+	while (true)
+	{
+		cin >> row >> col;
+		reveal(row - 1, col - 1);
+		printMatrix();
+		cout << endl;
+	}
+}
+
 int main()
 {
 	cout << "Please, choose difficulty level:" << endl;
@@ -160,25 +220,5 @@ int main()
 	cin >> difficultyLevel;
 	setDifficultyLevel(difficultyLevel);
 
-	//cout << "Enter first cell cordinates (row number, col number):";
-	clearMatrix();
-
-	placeMines();
-	printMatrix();
-
-	//int currentRow, currentCol;
-	//cin >> currentRow >> currentCol;
-	//while (true)
-	//{
-	//	if (matrix[currentRow - 1][currentCol - 1] == -1)
-	//	{
-	//		cout << "You lost :(";
-	//		break;
-	//	}
-
-
-	//}
-	generateNumbers();
-
-	printMatrix();
+	play();
 }
