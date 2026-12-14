@@ -38,14 +38,14 @@ void printMatrix()
 		{
 			cout << ' ';
 		}
-		for (int i = 10; i <= cols; i ++)
+		for (int i = 10; i <= cols; i++)
 		{
 			cout << i / 10 << ' ';
 		}
+		cout << endl;
 	}
-	cout << endl;
 	cout << "  |";
-	
+
 	for (int i = 1; i <= cols; i++)
 	{
 		cout << i % 10 << ' ';
@@ -70,7 +70,7 @@ void printMatrix()
 			if (matrix[r][c] == -1)
 				cout << "* ";
 			else
-				cout << ". ";
+				cout << matrix[r][c] << ' ';
 		}
 		cout << endl;
 	}
@@ -96,6 +96,33 @@ void placeMines()
 		{
 			matrix[r][c] = -1;
 			placed++;
+		}
+	}
+}
+
+void generateNumbers()
+{
+	for (int r = 0; r < rows; r++)
+	{
+		for (int c = 0; c < cols; c++)
+		{
+			if (matrix[r][c] != -1)
+			{
+				for (int rowAroundThisCell = r - 1; rowAroundThisCell <= r + 1; rowAroundThisCell++)
+				{
+					for (int colAroundThisCell = c - 1; colAroundThisCell <= c + 1; colAroundThisCell++)
+					{
+						if (rowAroundThisCell >= 0 && rowAroundThisCell < rows &&
+							colAroundThisCell >= 0 && colAroundThisCell < cols)
+						{
+							if (matrix[rowAroundThisCell][colAroundThisCell] == -1)
+							{
+								matrix[r][c]++;
+							}
+						}
+					}
+				}
+			}
 		}
 	}
 }
@@ -133,7 +160,25 @@ int main()
 	cin >> difficultyLevel;
 	setDifficultyLevel(difficultyLevel);
 
+	//cout << "Enter first cell cordinates (row number, col number):";
+	clearMatrix();
+
 	placeMines();
+	printMatrix();
+
+	//int currentRow, currentCol;
+	//cin >> currentRow >> currentCol;
+	//while (true)
+	//{
+	//	if (matrix[currentRow - 1][currentCol - 1] == -1)
+	//	{
+	//		cout << "You lost :(";
+	//		break;
+	//	}
+
+
+	//}
+	generateNumbers();
 
 	printMatrix();
 }
