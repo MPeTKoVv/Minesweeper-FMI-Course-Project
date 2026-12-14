@@ -76,19 +76,19 @@ void printMatrix()
 		{
 			if (!revealed[r][c])
 			{
-				cout << ". ";                 
+				cout << ". ";
 			}
 			else if (matrix[r][c] == -1)
 			{
-				cout << "* ";                 
+				cout << "* ";
 			}
 			else if (matrix[r][c] == 0)
 			{
-				cout << "# ";                 
+				cout << "# ";
 			}
 			else
 			{
-				cout << matrix[r][c] << ' ';  
+				cout << matrix[r][c] << ' ';
 			}
 		}
 		cout << endl;
@@ -122,6 +122,24 @@ void generateNumbers()
 	}
 }
 
+void loseGame()
+{
+	for (int r = 0; r < rows; r++)
+	{
+		for (int c = 0; c < cols; c++)
+		{
+			if (matrix[r][c] == -1)
+			{
+				revealed[r][c] = true;
+			}
+		}
+	}
+
+	printMatrix();
+	cout << "BOOM! You hit a mine. Game over." << endl;
+}
+
+
 void reveal(int row, int col)
 {
 	if (row < 0 || row >= rows || col < 0 || col >= cols || revealed[row][col])
@@ -129,9 +147,13 @@ void reveal(int row, int col)
 		return;
 	}
 
-	revealed[row][col] = true;   
+	revealed[row][col] = true;
 
-	if (matrix[row][col] == 0)
+	if (matrix[row][col] == -1)
+	{
+		loseGame();
+	}
+	else if (matrix[row][col] == 0)
 	{
 		for (int i = row - 1; i <= row + 1; i++)
 		{
@@ -145,16 +167,16 @@ void reveal(int row, int col)
 
 void placeMines(int safeRow, int safeCol)
 {
-	random_device rd;                               
-	mt19937 gen(rd());                              
+	random_device rd;                               // random seed from the system
+	mt19937 gen(rd());                              // random number generator
 	uniform_int_distribution<int> rowDist(0, rows - 1);
 	uniform_int_distribution<int> colDist(0, cols - 1);
 
 	int placed = 0;
 	while (placed < mines)
 	{
-		int r = rowDist(gen);   
-		int c = colDist(gen);   
+		int r = rowDist(gen);   // random row 0 .. ROWS-1
+		int c = colDist(gen);   // random column 0 .. COLS-1
 
 		if (matrix[r][c] == 0 && !(r == safeRow && c == safeCol))
 		{
@@ -186,6 +208,21 @@ void setDifficultyLevel(int difficultyLevel)
 	}
 }
 
+bool checkWin()
+{
+	for (int r = 0; r < rows; r++)
+	{
+		for (int c = 0; c < cols; c++)
+		{
+			if (matrix[r][c] != -1 && !revealed[r][c])
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+}
+
 void play()
 {
 	clearMatrix();
@@ -195,17 +232,44 @@ void play()
 	cin >> row >> col;
 	row--;
 	col--;
+
 	placeMines(row, col);
 	generateNumbers();
 	reveal(row, col);
 	printMatrix();
 
-	while (true)
+	bool gameOver = false;
+	while (!gameOver)
 	{
+		cout << "Enter cell coordinates (row number, col number): ";
 		cin >> row >> col;
-		reveal(row - 1, col - 1);
-		printMatrix();
-		cout << endl;
+		row--;
+		col--;
+
+		if (row < 0 || row >= rows || col < 0 || col >= cols)
+		{
+			cout << "Invalid cell, try again." << endl;
+		}
+		else if (revealed[row][col])
+		{
+			cout << "This cell is already open." << endl;
+		}
+		else if (matrix[row][col] == -1)
+		{
+			loseGame();
+			gameOver = true;
+		}
+		else
+		{
+			reveal(row, col);
+			printMatrix();
+
+			if (checkWin())
+			{
+				cout << "Congratulations, you won!" << endl;
+				gameOver = true;
+			}
+		}
 	}
 }
 
