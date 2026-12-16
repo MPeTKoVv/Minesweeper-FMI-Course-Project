@@ -21,6 +21,7 @@ const int EXPERT_MINES_COUNT = 99;
 
 int matrix[MATRIX_MAX_ROWS][MATRIX_MAX_COLS];
 bool revealed[MATRIX_MAX_ROWS][MATRIX_MAX_COLS];
+bool flagged[MATRIX_MAX_ROWS][MATRIX_MAX_COLS];
 int rows, cols, mines;
 
 void clearMatrix()
@@ -32,6 +33,7 @@ void clearMatrix()
 		{
 			matrix[r][c] = 0;
 			revealed[r][c] = false;
+			flagged[r][c] = false;
 		}
 	}
 }
@@ -74,7 +76,11 @@ void printMatrix()
 
 		for (int c = 0; c < cols; c++)
 		{
-			if (!revealed[r][c])
+			if (flagged[r][c])
+			{
+				cout << "F ";
+			}
+			else if (!revealed[r][c])
 			{
 				cout << ". ";
 			}
@@ -84,7 +90,7 @@ void printMatrix()
 			}
 			else if (matrix[r][c] == 0)
 			{
-				cout << "# ";
+				cout << "  ";
 			}
 			else
 			{
@@ -139,10 +145,14 @@ void loseGame()
 	cout << "BOOM! You hit a mine. Game over." << endl;
 }
 
+bool isInside(int row, int col)
+{
+	return row >= 0 && row < rows && col >= 0 && col < cols;
+}
 
 void reveal(int row, int col)
 {
-	if (row < 0 || row >= rows || col < 0 || col >= cols || revealed[row][col])
+	if (!isInside(row, col) || revealed[row][col])
 	{
 		return;
 	}
@@ -229,9 +239,20 @@ void play()
 
 	int row, col;
 	cout << "Enter cell coordinates (row number, col number): ";
-	cin >> row >> col;
-	row--;
-	col--;
+
+
+	while (true)
+	{
+		cin >> row >> col;
+		row--;
+		col--;
+
+		if (isInside(row, col))
+		{
+			break;
+		}
+		cout << "Invalid data!";
+	}
 
 	placeMines(row, col);
 	generateNumbers();
@@ -246,7 +267,7 @@ void play()
 		row--;
 		col--;
 
-		if (row < 0 || row >= rows || col < 0 || col >= cols)
+		if (!isInside(row, col))
 		{
 			cout << "Invalid cell, try again." << endl;
 		}
@@ -273,16 +294,32 @@ void play()
 	}
 }
 
-int main()
+void setTheGame()
 {
 	cout << "Please, choose difficulty level:" << endl;
 	cout << "(1) Beginner" << endl;
 	cout << "(2) Intermediate" << endl;
 	cout << "(3) Expert" << endl;
-	cout << "(Enter the number in brackets): ";
 	int difficultyLevel;
-	cin >> difficultyLevel;
-	setDifficultyLevel(difficultyLevel);
 
+	while (true)
+	{
+		cout << "Difficulty level: ";
+		cin >> difficultyLevel;
+
+		if (difficultyLevel >= 1 && difficultyLevel <= 3)
+		{
+			setDifficultyLevel(difficultyLevel);
+			break;
+		}
+
+		cout << "Invalid data!" << endl;
+		cout << "Please, try again with a number between 1 and 3!" << endl << endl;
+	}
+}
+
+int main()
+{
+	setTheGame();
 	play();
 }
