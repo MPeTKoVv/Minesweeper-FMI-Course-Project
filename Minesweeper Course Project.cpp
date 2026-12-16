@@ -22,7 +22,9 @@ const int EXPERT_MINES_COUNT = 99;
 int matrix[MATRIX_MAX_ROWS][MATRIX_MAX_COLS];
 bool revealed[MATRIX_MAX_ROWS][MATRIX_MAX_COLS];
 bool flagged[MATRIX_MAX_ROWS][MATRIX_MAX_COLS];
-int rows, cols, mines;
+int rows, cols, mines, curRow, curCol;
+char action;
+bool gameOver = 0;
 
 void clearMatrix()
 {
@@ -43,7 +45,8 @@ void printMatrix()
 	cout << endl;
 	if (cols > 9)
 	{
-		for (int i = 0; i < 9 * 2 + 3; i++)
+		cout << "  |";
+		for (int i = 0; i < 9 * 2; i++)
 		{
 			cout << ' ';
 		}
@@ -51,7 +54,7 @@ void printMatrix()
 		{
 			cout << i / 10 << ' ';
 		}
-		cout << endl;
+		cout << "|" << endl;
 	}
 	cout << "  |";
 
@@ -59,11 +62,12 @@ void printMatrix()
 	{
 		cout << i % 10 << ' ';
 	}
-	cout << endl << "--+";
-	for (int i = 0; i < cols * 2 - 1; i++)
+	cout << "|" << endl << "--+";
+	for (int i = 0; i < cols; i++)
 	{
-		cout << "-";
+		cout << "--";
 	}
+	cout << "+--";
 	cout << endl;
 
 	for (int r = 0; r < rows; r++)
@@ -78,7 +82,7 @@ void printMatrix()
 		{
 			if (flagged[r][c])
 			{
-				cout << "F ";
+				cout << "\033[31m" << "F " << "\033[0m";
 			}
 			else if (!revealed[r][c])
 			{
@@ -97,8 +101,41 @@ void printMatrix()
 				cout << matrix[r][c] << ' ';
 			}
 		}
+		cout << "|" << r + 1;
 		cout << endl;
 	}
+
+	cout << "--+";
+	for (int i = 0; i < cols; i++)
+	{
+		cout << "--";
+	}
+	cout << "+--" << endl;
+	cout << "  |";
+
+
+	for (int i = 1; i < 10; i++)
+	{
+		cout << i << " ";
+	}
+	if (cols > 9)
+	{
+		for (int i = 10; i <= cols; i++)
+		{
+			cout << i / 10 << " ";
+		}
+		cout << "|" << endl;
+		cout << "  |";
+		for (int i = 0; i < 9 * 2; i++)
+		{
+			cout << ' ';
+		}
+		for (int i = 10; i <= cols; i++)
+		{
+			cout << i % 10 << ' ';
+		}
+	}
+	cout << "|" << endl;
 }
 
 void generateNumbers()
@@ -143,6 +180,11 @@ void loseGame()
 
 	printMatrix();
 	cout << "BOOM! You hit a mine. Game over." << endl;
+}
+
+void currentIndexes()
+{
+	curRow--, curCol--;
 }
 
 bool isInside(int row, int col)
@@ -233,64 +275,99 @@ bool checkWin()
 	}
 }
 
-void play()
+void doAnAction()
 {
-	clearMatrix();
-
-	int row, col;
-	cout << "Enter cell coordinates (row number, col number): ";
-
-
-	while (true)
+	if (action == 'o')
 	{
-		cin >> row >> col;
-		row--;
-		col--;
-
-		if (isInside(row, col))
-		{
-			break;
-		}
-		cout << "Invalid data!";
-	}
-
-	placeMines(row, col);
-	generateNumbers();
-	reveal(row, col);
-	printMatrix();
-
-	bool gameOver = false;
-	while (!gameOver)
-	{
-		cout << "Enter cell coordinates (row number, col number): ";
-		cin >> row >> col;
-		row--;
-		col--;
-
-		if (!isInside(row, col))
+		if (!isInside(curRow, curCol))
 		{
 			cout << "Invalid cell, try again." << endl;
 		}
-		else if (revealed[row][col])
+		else if (revealed[curRow][curCol])
 		{
 			cout << "This cell is already open." << endl;
 		}
-		else if (matrix[row][col] == -1)
+		else if (matrix[curRow][curCol] == -1)
 		{
 			loseGame();
 			gameOver = true;
 		}
 		else
 		{
-			reveal(row, col);
-			printMatrix();
-
-			if (checkWin())
-			{
-				cout << "Congratulations, you won!" << endl;
-				gameOver = true;
-			}
+			reveal(curRow, curCol);
 		}
+	}
+	else if (action == 'f')
+	{
+		if (revealed[curRow][curCol])
+		{
+			cout << "The current cell is already revealed!" << endl;
+			cout << "Please, try again!" << endl;
+			return;
+		}
+		flagged[curRow][curCol] = !flagged[curRow][curCol];
+	}
+}
+
+bool isValidAction()
+{
+	return action == 'o' || action == 'f';
+}
+
+void play()
+{
+	clearMatrix();
+
+	while (true)
+	{
+		cout << "Enter action('o' for open or 'f' for flag) and cell coordinates" << endl;
+		cout << "Action: ";
+		cin >> action;
+		cout << "Row No: ";
+		cin >> curRow;
+		cout << "Column No: ";
+		cin >> curCol;
+		cout << endl;
+		currentIndexes();
+
+		if (isInside(curRow, curCol))
+		{
+			break;
+		}
+
+		cout << "Invalid data!" << endl;
+	}
+
+	placeMines(curRow, curCol);
+	generateNumbers();
+	reveal(curRow, curCol);
+	printMatrix();
+
+	while (!gameOver)
+	{
+		cout << endl;
+		cout << "Enter action('o' for open or 'f' for flag) and cell coordinates" << endl;
+		cout << "Action: ";
+		cin >> action;
+		cout << "Enter cell coordinates" << endl;
+		cout << "Row No:";
+		cin >> curRow;
+		cout << "Column No:";
+		cin >> curCol;
+		cout << endl;
+		currentIndexes();
+
+		if (!isInside(curRow, curCol) || !isValidAction())
+		{
+			"Invalid data!";
+		}
+
+		doAnAction();
+
+		printMatrix();
+		checkWin();
+
+		cout << endl;
 	}
 }
 
