@@ -3,7 +3,6 @@
 
 using namespace std;
 
-
 const int MATRIX_MAX_ROWS = 16;
 const int MATRIX_MAX_COLS = 30;
 
@@ -271,8 +270,8 @@ bool checkWin()
 				return false;
 			}
 		}
-		return true;
 	}
+	return true;
 }
 
 void doAnAction()
@@ -314,10 +313,32 @@ bool isValidAction()
 	return action == 'o' || action == 'f';
 }
 
+void setTheGame()
+{
+	cout << "Please, choose difficulty level:" << endl;
+	cout << "(1) Beginner" << endl;
+	cout << "(2) Intermediate" << endl;
+	cout << "(3) Expert" << endl;
+	int difficultyLevel;
+
+	while (true)
+	{
+		cout << "Difficulty level: ";
+		cin >> difficultyLevel;
+
+		if (difficultyLevel >= 1 && difficultyLevel <= 3)
+		{
+			setDifficultyLevel(difficultyLevel);
+			break;
+		}
+
+		cout << "Invalid data!" << endl;
+		cout << "Please, try again with a number between 1 and 3!" << endl << endl;
+	}
+}
+
 void play()
 {
-	clearMatrix();
-
 	while (true)
 	{
 		cout << "Enter action('o' for open or 'f' for flag) and cell coordinates" << endl;
@@ -343,6 +364,7 @@ void play()
 	reveal(curRow, curCol);
 	printMatrix();
 
+
 	while (!gameOver)
 	{
 		cout << endl;
@@ -365,33 +387,24 @@ void play()
 		doAnAction();
 
 		printMatrix();
-		checkWin();
 
-		cout << endl;
-	}
-}
-
-void setTheGame()
-{
-	cout << "Please, choose difficulty level:" << endl;
-	cout << "(1) Beginner" << endl;
-	cout << "(2) Intermediate" << endl;
-	cout << "(3) Expert" << endl;
-	int difficultyLevel;
-
-	while (true)
-	{
-		cout << "Difficulty level: ";
-		cin >> difficultyLevel;
-
-		if (difficultyLevel >= 1 && difficultyLevel <= 3)
+		if (checkWin())
 		{
-			setDifficultyLevel(difficultyLevel);
-			break;
-		}
+			cout << endl << endl;
+			cout << "Congratulations! You Won!!!" << endl;;
+			cout << "Do you want to play again?" << endl;
+			cout << "yes(y) / no(n): ";
+			char playAgain;
+			cin >> playAgain;
 
-		cout << "Invalid data!" << endl;
-		cout << "Please, try again with a number between 1 and 3!" << endl << endl;
+			if (playAgain == 'n')
+			{
+				break;
+			}
+			setTheGame();
+			play();
+		}
+		cout << endl;
 	}
 }
 
