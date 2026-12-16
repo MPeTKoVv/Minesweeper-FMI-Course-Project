@@ -25,6 +25,23 @@ int rows, cols, mines, curRow, curCol;
 char action;
 bool gameOver = 0;
 
+void clearMatrix();
+void printMatrix();
+void generateNumbers();
+void setDifficultyLevel(int difficultyLevel);
+void setTheGame();
+void playAgain();
+void loseGame();
+void currentIndexes();
+bool isInside(int row, int col);
+void reveal(int row, int col);
+void placeMines(int safeRow, int safeCol);
+bool checkWin();
+void doAnAction();
+void play();
+void enterGameInput();
+
+
 void clearMatrix()
 {
 	for (int r = 0; r < rows; r++)
@@ -81,7 +98,14 @@ void printMatrix()
 		{
 			if (flagged[r][c])
 			{
-				cout << "\033[31m" << "F " << "\033[0m";
+				if (matrix[r][c] == -1 && revealed[r][c])
+				{
+					cout << "\033[34m" << "F " << "\033[0m";
+				}
+				else
+				{
+					cout << "\033[31m" << "F " << "\033[0m";
+				}
 			}
 			else if (!revealed[r][c])
 			{
@@ -90,6 +114,7 @@ void printMatrix()
 			else if (matrix[r][c] == -1)
 			{
 				cout << "* ";
+
 			}
 			else if (matrix[r][c] == 0)
 			{
@@ -164,6 +189,69 @@ void generateNumbers()
 	}
 }
 
+void setDifficultyLevel(int difficultyLevel)
+{
+	if (difficultyLevel == 1)
+	{
+		rows = BEGINNER_MATRIX_MAX_ROWS;
+		cols = BEGINNER_MATRIX_MAX_COLS;
+		mines = BEGINNER_MINES_COUNT;
+	}
+	else if (difficultyLevel == 2)
+	{
+		rows = INTERMEDIATE_MATRIX_MAX_ROWS;
+		cols = INTERMEDIATE_MATRIX_MAX_COLS;
+		mines = INTERMEDIATE_MINES_COUNT;
+	}
+	else if (difficultyLevel == 3)
+	{
+		rows = EXPERT_MATRIX_MAX_ROWS;
+		cols = EXPERT_MATRIX_MAX_COLS;
+		mines = EXPERT_MINES_COUNT;
+	}
+}
+
+void setTheGame()
+{
+	cout << "Please, choose difficulty level:" << endl;
+	cout << "(1) Beginner" << endl;
+	cout << "(2) Intermediate" << endl;
+	cout << "(3) Expert" << endl;
+	int difficultyLevel;
+
+	while (true)
+	{
+		cout << "Difficulty level: ";
+		cin >> difficultyLevel;
+
+		if (difficultyLevel >= 1 && difficultyLevel <= 3)
+		{
+			setDifficultyLevel(difficultyLevel);
+			break;
+		}
+
+		cout << "Invalid data!" << endl;
+		cout << "Please, try again with a number between 1 and 3!" << endl << endl;
+	}
+}
+
+void playAgain()
+{
+	cout << "Do you want to play again?" << endl;
+	cout << "yes(y) / no(n): ";
+
+	char playAgain;
+	cin >> playAgain;
+
+	if (playAgain == 'n')
+	{
+		return;
+	}
+
+	setTheGame();
+	play();
+}
+
 void loseGame()
 {
 	for (int r = 0; r < rows; r++)
@@ -179,6 +267,8 @@ void loseGame()
 
 	printMatrix();
 	cout << "BOOM! You hit a mine. Game over." << endl;
+
+	playAgain();
 }
 
 void currentIndexes()
@@ -237,28 +327,6 @@ void placeMines(int safeRow, int safeCol)
 	}
 }
 
-void setDifficultyLevel(int difficultyLevel)
-{
-	if (difficultyLevel == 1)
-	{
-		rows = BEGINNER_MATRIX_MAX_ROWS;
-		cols = BEGINNER_MATRIX_MAX_COLS;
-		mines = BEGINNER_MINES_COUNT;
-	}
-	else if (difficultyLevel == 2)
-	{
-		rows = INTERMEDIATE_MATRIX_MAX_ROWS;
-		cols = INTERMEDIATE_MATRIX_MAX_COLS;
-		mines = INTERMEDIATE_MINES_COUNT;
-	}
-	else if (difficultyLevel == 3)
-	{
-		rows = EXPERT_MATRIX_MAX_ROWS;
-		cols = EXPERT_MATRIX_MAX_COLS;
-		mines = EXPERT_MINES_COUNT;
-	}
-}
-
 bool checkWin()
 {
 	for (int r = 0; r < rows; r++)
@@ -274,6 +342,45 @@ bool checkWin()
 	return true;
 }
 
+int countFlagsAround()
+{
+	int count = 0;
+
+	for (int r = curRow - 1; r <= curRow + 1; r++)
+	{
+		for (int c = curCol - 1; c <= curCol + 1; c++)
+		{
+			if (isInside(r, c) && flagged[r][c])
+			{
+				count++;
+			}
+		}
+	}
+
+	return count;
+}
+
+void openAround()
+{
+	for (int r = curRow - 1; r <= curRow + 1; r++)
+	{
+		for (int c = curCol - 1; c <= curCol + 1; c++)
+		{
+			if (isInside(r, c) && !flagged[r][c] && !revealed[r][c])
+			{
+				if (matrix[r][c] == -1)
+				{
+					loseGame();
+				}
+				else
+				{
+					reveal(r, c);
+				}
+			}
+		}
+	}
+}
+
 void doAnAction()
 {
 	if (action == 'o')
@@ -284,7 +391,14 @@ void doAnAction()
 		}
 		else if (revealed[curRow][curCol])
 		{
-			cout << "This cell is already open." << endl;
+			if (countFlagsAround() == matrix[curRow][curCol])
+			{
+				openAround();
+			}
+			else
+			{
+				cout << "This cell is already open." << endl;
+			}
 		}
 		else if (matrix[curRow][curCol] == -1)
 		{
@@ -313,42 +427,23 @@ bool isValidAction()
 	return action == 'o' || action == 'f';
 }
 
-void setTheGame()
+void enterGameInput()
 {
-	cout << "Please, choose difficulty level:" << endl;
-	cout << "(1) Beginner" << endl;
-	cout << "(2) Intermediate" << endl;
-	cout << "(3) Expert" << endl;
-	int difficultyLevel;
-
-	while (true)
-	{
-		cout << "Difficulty level: ";
-		cin >> difficultyLevel;
-
-		if (difficultyLevel >= 1 && difficultyLevel <= 3)
-		{
-			setDifficultyLevel(difficultyLevel);
-			break;
-		}
-
-		cout << "Invalid data!" << endl;
-		cout << "Please, try again with a number between 1 and 3!" << endl << endl;
-	}
+	cout << "Enter an action('o' for open or 'f' for flag) and cell coordinates" << endl;
+	cout << "Action: ";
+	cin >> action;
+	cout << "Row No: ";
+	cin >> curRow;
+	cout << "Column No: ";
+	cin >> curCol;
+	cout << endl;
 }
 
 void play()
 {
 	while (true)
 	{
-		cout << "Enter action('o' for open or 'f' for flag) and cell coordinates" << endl;
-		cout << "Action: ";
-		cin >> action;
-		cout << "Row No: ";
-		cin >> curRow;
-		cout << "Column No: ";
-		cin >> curCol;
-		cout << endl;
+		enterGameInput();
 		currentIndexes();
 
 		if (isInside(curRow, curCol))
@@ -359,6 +454,7 @@ void play()
 		cout << "Invalid data!" << endl;
 	}
 
+	clearMatrix();
 	placeMines(curRow, curCol);
 	generateNumbers();
 	reveal(curRow, curCol);
@@ -367,16 +463,7 @@ void play()
 
 	while (!gameOver)
 	{
-		cout << endl;
-		cout << "Enter action('o' for open or 'f' for flag) and cell coordinates" << endl;
-		cout << "Action: ";
-		cin >> action;
-		cout << "Enter cell coordinates" << endl;
-		cout << "Row No:";
-		cin >> curRow;
-		cout << "Column No:";
-		cin >> curCol;
-		cout << endl;
+		enterGameInput();
 		currentIndexes();
 
 		if (!isInside(curRow, curCol) || !isValidAction())
@@ -392,17 +479,8 @@ void play()
 		{
 			cout << endl << endl;
 			cout << "Congratulations! You Won!!!" << endl;;
-			cout << "Do you want to play again?" << endl;
-			cout << "yes(y) / no(n): ";
-			char playAgain;
-			cin >> playAgain;
 
-			if (playAgain == 'n')
-			{
-				break;
-			}
-			setTheGame();
-			play();
+			playAgain();
 		}
 		cout << endl;
 	}
